@@ -1,0 +1,9 @@
+# Working in this repository
+
+- Start with [README](README.md) and [the build plan](docs/plan.md). Check `git status --short --branch` before editing. Another developer may be changing files through YHDE. Preserve unrelated changes, including new scenes. Stage only intended files.
+- The initial task is setup and research. Begin gameplay on a subsequent implementation request. Track accepted decisions and milestones in the plan as work advances. Do not treat an unapproved example or a reference value as a requirement.
+- Look up source behavior through [the reference index](docs/reference/README.md). Keep historical, regional and verified observations separate. Link sources beside new claims. Use [the verification log](docs/verification.md) for unknown rules. Keep all game content original.
+- Support native Windows and Linux development. Use Godot 4.8 stable standard, typed GDScript and Git. Use GDScript for shared tools and tests. Keep the Windows launcher independent of Unix shells. Do not introduce additional scripting runtimes.
+- Follow [the collaboration workflow](CONTRIBUTING.md). Preserve `.uid` and `.import` files, keep `.godot/` local and leave the signed `addons/yhde/` release intact. Move referenced resources with Godot. Coordinate changes to `project.godot` and shared scenes.
+- Run `.\tools\godot.cmd check` on Windows or `tools/godot.sh check` on Linux after a project change. This checks a fresh import. Add headless behavior tests with the first gameplay code and run affected suites. Include repro steps and the seed when randomness matters.
+- Keep mutable run data separate from reusable content and persistent profiles. Route gameplay rolls through explicitly seeded random streams. Give each economy change and settlement one owner so retries cannot grant duplicates.
