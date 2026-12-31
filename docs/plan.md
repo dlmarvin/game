@@ -12,6 +12,16 @@
 
 The exact key assignments, balance numbers, camera angle and combat parameters are proposed defaults. The requirement to include the complete controls is settled.
 
+## Prototype visuals
+
+**Decision recorded 2026-12-31. Prioritize gameplay for now.** Use simple shapes and solid colors throughout the prototype. Spend time on visuals only where they help players read the board, issue orders or understand a result. Defer custom models, textures, illustrations and decorative effects until the team revisits art direction.
+
+- **Units and terrain.** Use Godot primitives such as capsules, boxes and simple polygons. Distinguish unit types by silhouette and ownership by color. Add a small facing marker where direction matters.
+- **Combat and orders.** Use rings for selection and range, lines for paths and hitscan, moving dots for projectiles and flat outlines for ability areas. Keep release, travel and impact readable at gameplay zoom.
+- **Interface.** Use flat 2D shapes, solid fills, bars and short labels for the HUD, minimap, command card, shop and menus. Pair important colors with a shape, symbol or label.
+
+These examples leave the palette and final 2D or 3D presentation open. Keep visuals replaceable so changing a model later preserves selection, collision, attack timing and other gameplay rules.
+
 ## What should be fun?
 
 Draw an imperfect set of defenders, find a combination worth building toward, then decide whether to spend the next payout on certainty, another draw or future buying power. A good run should include a moment when **keeping a weak unit is a smart play**. Losing should teach something useful for the next attempt.

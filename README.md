@@ -2,7 +2,7 @@
 
 An original real-time strategy defense game inspired by the StarCraft II Arcade map *Solo Lottery Defense*. Draw defenders, command them as a squad, combine units and decide when to invest in the next wave.
 
-**Stage 0 · Research and setup.** There is no playable build or main scene yet. The [initial build plan](docs/plan.md) starts with a controllable squad and a tactical camera. **All [RTS controls](docs/rts/controls.md) are required in version one** on Windows and Linux. Final art, balance and rendering choices remain open.
+**Stage 0 · Research and setup.** There is no playable build or main scene yet. The [initial build plan](docs/plan.md) starts with a controllable squad and a tactical camera. **All [RTS controls](docs/rts/controls.md) are required in version one** on Windows and Linux. For now, use [simple shapes, flat UI and solid colors](docs/plan.md#prototype-visuals) so development time goes toward gameplay.
 
 ## Start here
 
