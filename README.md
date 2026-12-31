@@ -4,6 +4,8 @@ An original real-time strategy defense game inspired by the StarCraft II Arcade 
 
 **Stage 0 · Research and setup.** There is no playable build or main scene yet. The [initial build plan](docs/plan.md) starts with a controllable squad and a tactical camera. **All [RTS controls](docs/rts/controls.md) are required in version one** on Windows and Linux. For now, use [simple shapes, flat UI and solid colors](docs/plan.md#prototype-visuals) so development time goes toward gameplay.
 
+**Performance requirement.** Version one must sustain [at least 240 FPS](docs/performance.md) even on the hardest supported waves. We will measure this from the first playable board. Hardware targets and measured results are still pending.
+
 ## Start here
 
 | I want to… | Open |
@@ -12,6 +14,7 @@ An original real-time strategy defense game inspired by the StarCraft II Arcade 
 | Decide what to build first and how to test it | [Decisions, milestones and acceptance examples](docs/plan.md) |
 | Implement or test selection, commands, camera, minimap, hotkeys and command cards | [Required version-one controls](docs/rts/controls.md) |
 | Implement movement, target selection, hitscan, projectiles and abilities | [Combat rules and timing tests](docs/rts/combat.md) |
+| Avoid wasted attacks and measure performance on difficult waves | [Frame budget, profiling and stress tests](docs/performance.md) |
 | Check which interactions the SC2 engine supplies | [RTS source research](docs/reference/rts.md) |
 | Understand what the original map does | [Research overview and sources](docs/reference/README.md) |
 | Study waves, enemies, combat, victory and alternate modes | [Run and combat](docs/reference/run.md) |

@@ -6,9 +6,11 @@
 
 **Decision recorded 2026-12-31. Build the full RTS controls from the start.** A player must be able to command a squad, manage the camera, issue precise orders and cast abilities while a wave runs. The lottery supplies units to that environment. The [control checklist](rts/controls.md) is the release requirement. Every listed control must work on Windows and Linux in the first playable version. Milestones are internal development steps. If scope needs to shrink, reduce content variety and retain every control.
 
+**Maintain at least 240 FPS on the hardest supported waves.** The [performance plan](performance.md) sets a maximum gameplay frame interval of 1/240 second (about 4.17 ms). Start measuring at M1 on Windows and Linux. Target hardware and resolution are still open. Preserve real-time game speed, input response, combat outcomes and every control as load increases.
+
 1. Read [what SC2 supplies](reference/rts.md) to understand the interaction model and its sources.
 2. Build [the control test board](rts/controls.md#first-test-board) and [combat simulation](rts/combat.md) together. All input paths need observable results from the first milestone.
-3. Integrate the shop, bank, merges, waves and upgrades through the same commands. Verify [every control](rts/controls.md#version-one-sign-off) and [combat fixture](rts/combat.md#first-version-checks) against the integrated game before calling it version one.
+3. Integrate the shop, bank, merges, waves and upgrades through the same commands. Verify [every control](rts/controls.md#version-one-sign-off), [combat fixture](rts/combat.md#first-version-checks) and [stress test](performance.md#repeatable-stress-tests) against the integrated game before calling it version one.
 
 The exact key assignments, balance numbers, camera angle and combat parameters are proposed defaults. The requirement to include the complete controls is settled.
 
@@ -64,12 +66,12 @@ Start implementation only on a later request. Each row is a proposed piece of wo
 | Milestone | Developer A | Developer B | Done when |
 | --- | --- | --- | --- |
 | M0 · Current | Review rules and combat fixtures | Review setup and all control IDs | Both machines can import the same commit. The team knows the first test scenario. |
-| M1 · RTS board | Orders, movement, collision, targeting, weapon delivery, abilities and a timed wave | Entire control checklist, tactical camera, minimap, groups, command card, HUD and remapping | All controls exercise working actions on the sample board. Run the combat fixtures. Use small test inventories and profiles until full content is connected. |
+| M1 · RTS board | Orders, movement, collision, targeting, weapon delivery, abilities, timed wave and seeded stress fixtures | Entire control checklist, tactical camera, minimap, groups, command card, HUD, remapping and frame measurements | Exercise every control on the sample board. Run combat fixtures and record headless and rendered baselines. Use test inventories and profiles until full content is connected. |
 | M2 · Shop | Integer balances, seeded draws, kill thresholds, savings, home powers, rank, enhancement and family upgrades | Shop, rally, deployment, selection feedback and explanations for disabled actions | Buying, spending and new arrivals leave current squad orders intact. The seed reproduces awards. |
 | M3 · Recipes | Eligibility, field and bank locations, protected ingredients, reserve, sale and atomic merge | Bank routing, recipe browser, selection and group changes, preview, cancel and confirm | The example decision works. No double consumption, stale group IDs or lost released shots. |
 | M4 · Run | Wave schedule, clear flag, loss handling, optional bonus and settlement records | Intermission, end screen, retry and seed display | A full run and retry work. A loss after clearing retains the clear. |
 | M5 · Profile | XP milestones, earned/spent SP, specialty ranks, title and loadout choices, resilient saves | Progress breakdown, upgrade previews, refunds and next-run comparison | Restart after a loss or clear. Credit progress once and show each effect on the next run. Preserve user bindings. |
-| M6 · Version one | Replay command logs and seeds, run combat tests and profile slow frames | Exercise every control against integrated gameplay on Windows and Linux | Both developers record the results. No control is missing, stubbed, failing or untested. |
+| M6 · Version one | Replay command logs and seeds, run combat tests and profile slow frames | Exercise every control under peak load on Windows and Linux | Both developers record results against the agreed hardware. All controls work and the hardest supported waves meet the 240 FPS minimum. |
 
 No permanent assignment is implied. Keep simulation changes and player-facing scenes in separate files. Choose one owner of the shared parent scene and `project.godot` per change. [Collaboration workflow](../CONTRIBUTING.md)
 
@@ -91,6 +93,7 @@ Create these directories when a milestone needs them. Keep game logic runnable i
 - Define editable actions with [InputMap and InputEvent](https://docs.godotengine.org/en/stable/tutorials/inputs/inputevent.html). Let GUI controls handle their gestures. Route unconsumed board events through `_unhandled_input`. Gate continuous polling for panning while text, modals or focus loss block world input. Share one action handler across keys and buttons.
 - Use one board coordinate system. With [Camera2D](https://docs.godotengine.org/en/stable/classes/class_camera2d.html) invert the canvas transform. With [Camera3D](https://docs.godotengine.org/en/stable/classes/class_camera3d.html) intersect a projected screen ray with the field. Share world-to-screen projection across picking, selection boxes, previews and the minimap. Recompute after a resize or camera change.
 - Keep simulation decisions on fixed ticks. [Navigation agents](https://docs.godotengine.org/en/stable/tutorials/navigation/navigation_using_navigationagents.html) can assist with paths and avoidance. Define destination slots, blocked-order resolution, target ties and formation rules explicitly. Check repeated command logs across platforms before relying on reproducibility.
+- Measure targeting, damage, secondary effects, movement, UI and rendering separately. Cache derived stats until modifiers change. Query nearby targets and [revalidate each shot](rts/combat.md#avoid-wasted-attacks) against current life state before committing it. A tower must never fire at an enemy that another tower has already killed.
 - Run headless GDScript tests for queue semantics, target validation, timing and resource effects. Use real input sessions for camera feel, focus, pointer capture and feedback. The existing CI import check does not test play.
 
 ### State and transaction rules

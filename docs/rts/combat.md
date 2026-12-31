@@ -1,6 +1,6 @@
 # RTS movement, weapons and abilities
 
-[Control checklist](controls.md) · [Source research](../reference/rts.md) · [Build plan](../plan.md)
+[Control checklist](controls.md) · [Performance plan](../performance.md) · [Source research](../reference/rts.md) · [Build plan](../plan.md)
 
 **Design for the first playable version.** Begin with a controllable squad fighting on a live board. Every weapon, spell and lottery action must behave consistently when the camera moves away, several units are selected, a unit is merged mid-attack or the wave expires. The rules below are proposed defaults for our game. Exact SC2 timings and the Arcade map's damage formulas are unverified.
 
@@ -29,7 +29,15 @@ A command records the simulation tick, issuing player, sequence number, snapshot
 
 **Acquisition.** At a scan, filter out dead, stored, hidden, friendly or otherwise invalid targets. Test the weapon's ground/air mask, detection rules and target tags. An optional visibility or obstruction rule can veto a shot. Derive range from board distance less the two collision radii, clamped at zero. Distinguish detection range, automatic search radius, allowed chase distance and minimum/maximum firing distance. A large scan radius cannot increase firing range.
 
-Keep a valid target until it leaves the permitted engagement or a stronger explicit order arrives. For an automatic choice, prefer the highest configured threat, then shortest distance, then lowest stable ID. Hold filters to legal firing range before sorting. If a target is too close for a weapon, choose another eligible weapon or target. Do not chase an enemy indefinitely around the circuit.
+Keep a valid target until it leaves the permitted engagement, pursuit becomes unnecessary under the automatic targeting rule below, or a stronger explicit order arrives. For automatic choices, filter to eligible candidates first. Hold only considers targets in firing range. Prefer the highest configured threat, then shortest distance, then lowest stable ID. Track the best candidate in one pass. If a target is too close for a weapon, choose another eligible weapon or target. Do not chase an enemy indefinitely around the circuit.
+
+### Avoid wasted attacks
+
+**A dead enemy cannot receive another targeted shot, even within the same tick.** The simulation marks death as soon as health reaches zero. Remove the target from eligibility immediately, even if its spatial entry, model or death animation remains until cleanup. Validate the live instance ID and wave at acquisition, at the start of windup, just before each release and on impact. Validate every bounce, burst round, splash victim and damage tick as well.
+
+- **Before release**, cancel an invalid target without spending ammo, energy, a charge, a new cooldown or a random roll. Spawn no projectile, muzzle flash or sound. Keep any cooldown already earned from a prior shot. Automatic fire can acquire another legal target immediately, respecting turning and windup. Focus orders advance to the next queued command or idle. Hold never walks to get a replacement.
+- **After release**, keep the cost and cooldown. A tracking missile whose target dies expires without damage, a second kill or a change of target. A point or directional attack still affects other valid enemies along its original path or at its destination. A previously paid channel stops future target-dependent ticks.
+- **For enemies still alive**, use the [incoming damage rule](../performance.md#incoming-damage) to reduce redundant automatic volleys. An explicit focus order wins while its target lives. A prediction can never declare a kill, grant rewards or change the wave's live count.
 
 ## Attack timing
 
@@ -70,8 +78,8 @@ Each weapon specifies range, allowed targets, motion policy, firing arc, windup,
 ## Tick order and lottery interactions
 
 1. Read commands for this tick in sequence. Apply valid roster changes, spawns, status expiry and scheduled resource changes. A unit removed now cannot begin or finish an unreleased attack.
-2. Advance routes, acquisition, facing, pursuit and casting. Commit ready attacks and abilities. Advance projectiles already in flight. New traveling shots first advance next tick.
-3. Resolve due hits, instant effects and channel ticks in stable event order. Mark a dead target immediately. Further queued hits on it cannot generate rewards. Apply each death, kill credit, resource gain and resulting bonus once.
+2. Advance movement and existing projectiles. Resolve impacts due now, ongoing damage and channel ticks in stable event order before new releases. On lethal damage, mark death immediately, invalidate pending targeting and credit the death once. Queue visual cleanup separately.
+3. Process acquisition, facing, pursuit decisions, casts and ready releases in stable order. Use command sequence for competing manual requests, then stable unit and weapon IDs for automatic fire. Revalidate each target against the latest state. Apply direct hits and their immediate effects before the next release can commit. Record traveling shots at launch. Their first movement is next tick. Use the same death and reward handling as step 2. Never commit an entire volley against a stale snapshot.
 4. Resolve the wave deadline after impacts. Count only living enemies. A shot still traveling cannot save a life. Clear old-wave projectiles, pending enemy targets and harmful fields before the next wave. Keep legal friendly orders and groups.
 5. Publish results for the HUD, sounds, animation and replay. Keep movement, targeting and damage independent of frame rate and camera visibility.
 
@@ -88,7 +96,11 @@ Use headless GDScript fixtures with fixed ticks, inputs and seeds. Run each with
 | W03 | Run the tick-10 timing fixture and interrupt on either side of release. | No premature hit or reset. The earliest second release after firing is tick 20. |
 | W04 | Fire a lethal hitscan shot and, in a separate run, a missile with three ticks of travel on tick 12. End the wave on tick 14. | Hitscan prevents a leak. The missile does not. With deadline 15 the missile also kills in time. |
 | W05 | Move the target sideways after launch, then repeat with it removed. | Tracking follows or expires. A point shot lands at the original point. A fast line shot cannot tunnel through a target. |
-| W06 | Fire two lethal shots at one enemy. Merge one shooter before impact. | One death, one reward, no stale references and no borrowed kills on the merged result. |
+| W06 | Explicitly focus two traveling shots on one living enemy. Merge one shooter before impact. | One death, one reward, no stale references and no borrowed kills on the merged result. The redundant missile expires. |
 | W07 | Fire two small hits versus one large hit, then repeat with a shield and an area effect. | Per-hit armor matches the fixture, shields absorb first and splash does not double-hit. |
 | W08 | Two casters share enough energy for one use. Cancel a preview, queue two uses and interrupt a channel. | One paid cast, explicit failure for the second, no charge on preview and no future ticks after interruption. |
 | W09 | Repeat with camera off the fight, different render rates, pause and resume. | Identical combat event sequence, resource totals, final lives and random stream positions. |
+| W10 | Two towers are ready against a 5 HP enemy on the same tick. The first hitscan shot deals 5. Repeat with 100 towers. | Exactly one release against that enemy, one damage application and one reward. Other towers retain readiness and can acquire a second target. No extra attack roll, sound or effect. |
+| W11 | A missile impact or poison tick kills the target on the tick another tower's windup ends. Keep the corpse visible. | The due hit resolves first. No targeted release at the corpse, no new cost. Queued focus advances. Hold can pick an in-range survivor. |
+| W12 | A tracked hit is sufficient to kill before a second automatic shot could land. Supply another equivalent target. Repeat with a faster second weapon, a failed missile and manual focus. | Automatic fire prefers the uncovered target when applicable. A faster lethal shot stays eligible. Invalidated predictions release immediately. Explicit focus remains valid until actual death. |
+| W13 | Release a burst and kill its intended victim on the first hit. Repeat with a ground blast already in flight. | Unreleased targeted rounds stop. The ground blast still hits other eligible units once. No duplicate procs or credit for the dead unit. |
