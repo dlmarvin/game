@@ -1,8 +1,8 @@
 # Lottery defense game
 
-An original Godot project about drawing defenders, choosing which ones to combine, and deciding when to invest in the next wave. Inspired by the StarCraft II Arcade map *Solo Lottery Defense*.
+An original real-time strategy defense game inspired by the StarCraft II Arcade map *Solo Lottery Defense*. Draw defenders, command them as a squad, combine units and decide when to invest in the next wave.
 
-**Stage 0 · Research and setup.** There is no playable build or main scene yet. The [initial build plan](docs/plan.md) proposes a short solo test. The team has not locked in its balance, camera or art style.
+**Stage 0 · Research and setup.** There is no playable build or main scene yet. The [initial build plan](docs/plan.md) starts with a controllable squad and a tactical camera. **All [RTS controls](docs/rts/controls.md) are required in version one** on Windows and Linux. Final art, balance and rendering choices remain open.
 
 ## Start here
 
@@ -10,6 +10,9 @@ An original Godot project about drawing defenders, choosing which ones to combin
 | --- | --- |
 | Get the editor running, work on a branch or pair live | [Two-developer setup](CONTRIBUTING.md) |
 | Decide what to build first and how to test it | [Decisions, milestones and acceptance examples](docs/plan.md) |
+| Implement or test selection, commands, camera, minimap, hotkeys and command cards | [Required version-one controls](docs/rts/controls.md) |
+| Implement movement, target selection, hitscan, projectiles and abilities | [Combat rules and timing tests](docs/rts/combat.md) |
+| Check which interactions the SC2 engine supplies | [RTS source research](docs/reference/rts.md) |
 | Understand what the original map does | [Research overview and sources](docs/reference/README.md) |
 | Study waves, enemies, combat, victory and alternate modes | [Run and combat](docs/reference/run.md) |
 | Study ticket costs, interest, gas, storage, recipes and rank | [Economy and units](docs/reference/economy-and-units.md) |

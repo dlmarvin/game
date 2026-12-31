@@ -4,11 +4,12 @@
 
 | If you are working on… | Read |
 | --- | --- |
+| The SC2 host game's camera, selection, orders, weapons and abilities | [RTS source research, added 2026-12-31](rts.md) |
 | The board, timer, enemies, failure, victory, alternative modes | [Run and combat](run.md) |
 | Income, interest, ticket purchases, inventory, merging, upgrades | [Economy and units](economy-and-units.md) |
 | Experience, spendable points, specialties, titles, equipment | [Progression](progression.md) |
 | Unresolved formulas, conflicting values or a future playthrough | [Verification log](../verification.md) |
-| Our game, decisions, milestones and acceptance criteria | [Build plan](../plan.md) |
+| Our game, decisions, milestones and acceptance criteria | [Build plan](../plan.md) · [Required controls](../rts/controls.md) · [Combat design](../rts/combat.md) |
 
 ## The loop in one example
 
@@ -26,6 +27,8 @@ That is a synthesis of [early play](https://www.scribd.com/doc/265684974/Lottery
 Keep these notes as evidence. Our own design, numbers, visual identity and tests belong in [the plan](../plan.md). No SC2 scripts, extracted game data, assets or complete recipe catalog are necessary.
 
 ## Source register
+
+The [RTS reference](rts.md) cites Blizzard's player guides, patch notes and editor references separately. Distinguish a general SC2 capability from a rule observed in a particular Arcade map.
 
 Links also appear next to the claims they support. The SC2 Arcade pages are community mirrors of map metadata. Where only a search extract was available, the entry below limits the claim accordingly.
 

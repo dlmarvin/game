@@ -71,4 +71,6 @@ These groups summarize the [v19.x calculator](https://lotterydefence.eu/index.ph
 
 ## Questions for our design
 
+Connect specialty effects to the [combat model](../rts/combat.md). Show changed stats and range previews in the [command card](../rts/controls.md#command-card-casting-and-cancellation). Check a moving and a held defender, an existing and newly drawn unit, and a projectile already in flight. Changing attack speed must not accidentally speed up projectiles or ability cooldowns.
+
 Can an unupgraded player survive a poor draw through positioning and spending? Can a player see how much of a reward came from base progress versus bonuses? Does spending SP on economy create a competing strategy or an obviously mandatory first pick? Use paired seeds and a blank profile before introducing extra multipliers. [Build plan](../plan.md)

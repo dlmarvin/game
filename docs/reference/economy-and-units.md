@@ -44,6 +44,8 @@ Selling is an alternative to waiting for a match. A Korean command list describe
 
 ## Defender state and the merge decision
 
+For our game, a defender is also an RTS actor. [Roster changes](../rts/controls.md#rules-that-apply-across-the-catalog) govern selection, group membership and orders. [Attack timing](../rts/combat.md#tick-order-and-lottery-interactions) governs released shots and kill credit through sales, storage and merges. These are proposed rules for our project.
+
 Players often call defenders towers, but many are moveable units. Track these dimensions independently when reading guides.
 
 | Dimension | Meaning | Can affect |
