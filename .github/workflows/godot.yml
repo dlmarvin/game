@@ -1,0 +1,49 @@
+name: Godot
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  import:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            archive: Godot_v4.8-stable_linux.x86_64.zip
+            sha256: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+          - os: windows-2025
+            archive: Godot_v4.8-stable_win64.exe.zip
+            sha256: a7e86c1dcbf8a1846f5f26c3d35a2bdd222459b5fc74c52f13f4422941e38001
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install Godot 4.8 stable
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          $zip = '${{ matrix.archive }}'
+          Invoke-WebRequest "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$zip" -OutFile $zip
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '${{ matrix.sha256 }}') {
+            throw 'Godot archive checksum mismatch'
+          }
+          if ($IsWindows) {
+            Expand-Archive -Path $zip -DestinationPath "$env:GITHUB_WORKSPACE\.tools"
+          } else {
+            unzip -q $zip
+            "GODOT_BIN=$PWD/Godot_v4.8-stable_linux.x86_64" >> $env:GITHUB_ENV
+          }
+      - name: Import on Windows
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call tools\godot.cmd check
+      - name: Import on Linux
+        if: runner.os == 'Linux'
+        run: tools/godot.sh check

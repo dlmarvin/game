@@ -1,0 +1,28 @@
+# Godot caches, editor credentials, YHDE state and generated Android project
+.godot/
+/android/
+~*
+*.tmp
+*.translation
+
+# Local builds, SDKs and signing material
+/build/
+/builds/
+/exports/
+/.tools/
+*.pck
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+
+# Local editors and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

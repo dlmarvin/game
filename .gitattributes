@@ -1,0 +1,23 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.gd text
+*.godot text
+*.tscn text
+*.tres text
+*.uid text
+*.import text
+*.gdshader text
+*.svg text
+*.png binary
+*.jpg binary
+*.webp binary
+*.wav binary
+*.ogg binary
+*.glb binary
+*.blend binary
+*.res binary
+*.scn binary
+
+# Keep the signed third-party release byte-for-byte, even on Windows.
+addons/yhde/** -text
+addons/yhde/bin/** binary
