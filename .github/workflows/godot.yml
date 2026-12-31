@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   import:
+    name: Import (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -47,3 +48,8 @@ jobs:
       - name: Import on Linux
         if: runner.os == 'Linux'
         run: tools/godot.sh check
+      - name: Check for unintended changes
+        shell: pwsh
+        run: |
+          $changes = git status --porcelain
+          if ($changes) { throw "Import changed the checkout. $changes" }

@@ -26,16 +26,25 @@ func check_import(temp: String) -> String:
 		return "Expected Godot 4.8 stable (%s). Check GODOT_BIN." % BUILD
 
 	var output := []
-	var args := ["-C", checkout, "-c", "core.quotepath=false", "ls-files", "--cached", "--others", "--exclude-standard"]
+	var args := [
+		"-C", checkout, "-c", "core.quotepath=false", "ls-files",
+		"--cached", "--others", "--exclude-standard",
+	]
 	if OS.execute("git", args, output, true) != 0:
 		return "Git could not list the checkout. " + "".join(output)
 	var project := temp.path_join("project")
+	var paths: Dictionary[String, String] = {}
 	for relative in "".join(output).replace("\r", "").split("\n", false):
 		if relative.begins_with('"'):
 			return "Rename the path with an unsupported character: " + relative
 		var source := checkout.path_join(relative)
 		if not FileAccess.file_exists(source):
 			continue  # Tracked file deleted locally.
+		# Detect a Windows checkout collision even when running on Linux.
+		var folded := relative.to_lower()
+		if paths.has(folded) and paths[folded] != relative:
+			return "Paths differ only by case: %s and %s" % [paths[folded], relative]
+		paths[folded] = relative
 		var target := project.path_join(relative)
 		if DirAccess.make_dir_recursive_absolute(target.get_base_dir()) != OK:
 			return "Cannot create directory for " + relative
@@ -57,7 +66,8 @@ func check_import(temp: String) -> String:
 	var flags := ["--headless", "--recovery-mode", "--import", "--path", project]
 	var status := OS.execute(OS.get_executable_path(), flags, output, true)
 	var log_text := "".join(output)
-	if status != 0 or "ERROR:" in log_text or not FileAccess.file_exists(project.path_join(".godot/uid_cache.bin")):
+	var uid_cache := project.path_join(".godot/uid_cache.bin")
+	if status != 0 or "ERROR:" in log_text or not FileAccess.file_exists(uid_cache):
 		return "Import failed (exit %d)\n%s" % [status, log_text]
 	return check_sidecars(project, "")
 
@@ -67,7 +77,8 @@ func check_sidecars(project: String, relative: String) -> String:
 	for name in DirAccess.get_files_at(folder):
 		if name.get_extension() in ["uid", "import"]:
 			var source := checkout.path_join(relative).path_join(name)
-			if not FileAccess.file_exists(source) or FileAccess.get_sha256(source) != FileAccess.get_sha256(folder.path_join(name)):
+			var imported := folder.path_join(name)
+			if not FileAccess.file_exists(source) or FileAccess.get_sha256(source) != FileAccess.get_sha256(imported):
 				return "Reimport locally and review generated changes to " + source
 	for child in DirAccess.get_directories_at(folder):
 		if child != ".godot":
